@@ -12,6 +12,8 @@ import { MonacoEditor } from '../../components/monaco-editor/monaco-editor';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Expand, Github, GitBranch, LoaderCircle, RefreshCw, MoreHorizontal, RotateCcw, X } from 'lucide-react';
 import clsx from 'clsx';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { PhoneBuilder } from './components/PhoneBuilder';
 import { Blueprint } from './components/blueprint';
 import { FileExplorer } from './components/file-explorer';
 import { UserMessage, AIMessage } from './components/messages';
@@ -43,6 +45,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { sendWebSocketMessage } from './utils/websocket-helpers';
 
 export default function Chat() {
+	const isMobile = useIsMobile();
 	const { chatId: urlChatId } = useParams();
 
 	const [searchParams] = useSearchParams();
@@ -522,6 +525,95 @@ export default function Chat() {
 			isRunning,
 			projectStages,
 		});
+	}
+
+	if (isMobile) {
+		return (
+			<>
+				<PhoneBuilder
+					chatId={chatId}
+					appTitle={appTitle}
+					appLoading={appLoading}
+					displayQuery={displayQuery}
+					mainMessage={mainMessage}
+					otherMessages={otherMessages}
+					newMessage={newMessage}
+					setNewMessage={setNewMessage}
+					onNewMessage={onNewMessage}
+					isChatDisabled={isChatDisabled}
+					isRunning={isRunning}
+					isGenerating={isGenerating}
+					isGeneratingBlueprint={isGeneratingBlueprint}
+					isDebugging={isDebugging}
+					isThinking={isThinking}
+					images={images}
+					addImages={addImages}
+					removeImage={removeImage}
+					clearImages={clearImages}
+					isProcessingImages={isProcessing}
+					websocket={websocket}
+					files={files}
+					streamedBootstrapFiles={streamedBootstrapFiles}
+					activeFile={activeFile}
+					handleFileClick={handleFileClick}
+					previewUrl={previewUrl}
+					blueprint={blueprint}
+					shouldRefreshPreview={shouldRefreshPreview}
+					projectStages={projectStages}
+					phaseTimeline={phaseTimeline}
+					isPreviewDeploying={isPreviewDeploying}
+					runtimeErrorCount={runtimeErrorCount}
+					staticIssueCount={staticIssueCount}
+					progress={progress}
+					total={total}
+					isPhase1Complete={isPhase1Complete}
+					isDeploying={isDeploying}
+					cloudflareDeploymentUrl={cloudflareDeploymentUrl}
+					deploymentError={deploymentError}
+					isRedeployReady={isRedeployReady}
+					isGenerationPaused={isGenerationPaused}
+					handleDeployToCloudflare={handleDeployToCloudflare}
+					handleStopGeneration={handleStopGeneration}
+					handleResumeGeneration={handleResumeGeneration}
+					appId={app?.id || chatId}
+					appVisibility={app?.visibility}
+					onVisibilityUpdate={(newVisibility) => {
+						if (app) app.visibility = newVisibility;
+					}}
+					isGitHubExportReady={isGitHubExportReady}
+					onGitHubExportOpen={githubExport.openModal}
+					onResetDialogOpen={() => setIsResetDialogOpen(true)}
+				/>
+				<GitHubExportModal
+					isOpen={githubExport.isModalOpen}
+					onClose={githubExport.closeModal}
+					onExport={githubExport.startExport}
+					isExporting={githubExport.isExporting}
+					exportProgress={githubExport.progress}
+					exportResult={githubExport.result}
+					onRetry={githubExport.retry}
+					existingGithubUrl={app?.githubRepositoryUrl || null}
+					agentId={urlChatId || undefined}
+					appTitle={app?.title}
+				/>
+				<AlertDialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>
+					<AlertDialogContent className="sm:max-w-[425px]">
+						<AlertDialogHeader>
+							<AlertDialogTitle>Reset conversation?</AlertDialogTitle>
+							<AlertDialogDescription>
+								This will clear the chat history for this app. Generated files and preview are not affected.
+							</AlertDialogDescription>
+						</AlertDialogHeader>
+						<AlertDialogFooter>
+							<AlertDialogCancel>Cancel</AlertDialogCancel>
+							<AlertDialogAction onClick={handleResetConversation} className="bg-bg-2 hover:bg-bg-2/80 text-text-primary">
+								Reset
+							</AlertDialogAction>
+						</AlertDialogFooter>
+					</AlertDialogContent>
+				</AlertDialog>
+			</>
+		);
 	}
 
 	return (

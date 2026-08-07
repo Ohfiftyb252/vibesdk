@@ -345,6 +345,51 @@
 	background: rgba(255, 255, 255, 0.15);
 }
 
+/* Mobile global fixes */
+html {
+	overflow-x: hidden;
+}
+
+body {
+	overflow-x: hidden;
+	-webkit-overflow-scrolling: touch;
+}
+
+/* Safe-area utilities for iPhone notch/home indicator */
+@utility pb-safe {
+	padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility pt-safe {
+	padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Phone Builder Mode bottom nav */
+.phone-builder-nav {
+	padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Ensure modals fit 390px screens */
+@media (max-width: 430px) {
+	[data-radix-popper-content-wrapper] {
+		max-width: calc(100vw - 16px) !important;
+	}
+}
+
+/* Touch-friendly minimum target sizes on mobile */
+@media (max-width: 768px) {
+	button, [role="button"] {
+		min-height: 44px;
+		min-width: 44px;
+	}
+
+	/* Exception for icon-only buttons inside toolbars that should stay compact */
+	.compact-btn, .compact-btn button, .compact-btn [role="button"] {
+		min-height: unset;
+		min-width: unset;
+	}
+}
+
 .dark .chat-messages-scroll::-webkit-scrollbar-thumb:hover {
 	background: rgba(255, 255, 255, 0.2);
 }
